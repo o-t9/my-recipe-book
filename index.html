@@ -15,6 +15,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru 
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:var(--soft);font-weight:700}
 .main{background:var(--red);color:var(--onred)}
+.quiet{background:var(--bg);border:1.5px solid var(--sub)}
+.danger{background:none;color:var(--red)}
+.warn{background:var(--bg);color:var(--red);border:1.5px solid var(--red)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 .wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
@@ -99,20 +102,25 @@ textarea{resize:vertical;field-sizing:content;min-height:92px;display:block}
 .go small{display:block;font-weight:500;font-size:14px}
 #toast{position:fixed;left:16px;right:16px;bottom:88px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;z-index:9}
 #toast span{flex:1}#toast button{color:var(--ink)}
+.in input[type=file]{border:0;padding:8px 0;background:none}
+.shot{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:8px 0}
+.step{display:grid;gap:4px;margin-bottom:14px}.step button{justify-self:end}.step button.danger{color:var(--sub);font-weight:500;font-size:14px;padding-inline:8px}
+.open.pic{grid-template-columns:64px 1fr;column-gap:12px;align-items:center}.open img{grid-row:span 2;width:64px;height:64px;object-fit:cover;border-radius:10px}
 </style>
 <dialog id="view" aria-labelledby="vt"><div class="in"><div><h2 id="vt" tabindex="-1"></h2><p class="hint" id="vm"></p></div><div id="vb" style="display:grid;gap:20px"></div>
-<div class="foot"><button id="vc">閉じる</button><button id="vd">削除</button><button class="main" id="ve">編集する</button></div></div></dialog>
+<div class="foot"><button class="quiet" id="vc">閉じる</button><button class="danger" id="vd">削除</button><button class="main" id="ve">編集する</button></div></div></dialog>
 
 <dialog id="edit" aria-labelledby="et"><form class="in" id="form" novalidate>
 <h2 id="et">レシピを追加</h2>
 <fieldset><legend>種類</legend><div class="pick"><label><input type="radio" name="kind" value="web" id="kweb">Webのレシピ</label><label><input type="radio" name="kind" value="own" id="kown">自作レシピ</label></div></fieldset>
 <div id="furl"><label for="url">リンク</label><input id="url" inputmode="url" autocomplete="off" placeholder="https://"><p class="hint">WebページやXの投稿のURLを貼り付けます。「料理名＋URL」の文章をそのまま貼っても分けて入力されます。</p></div>
 <div><label for="title">料理名</label><input id="title" maxlength="120" autocomplete="off"></div>
+<div><label for="tfile">料理の画像（任意）</label><input type="file" id="tfile" accept="image/*"><img id="tprev" class="shot" alt="料理の画像の確認" hidden><button type="button" class="danger" id="tdel" hidden>画像を外す</button></div>
 <fieldset><legend>カテゴリ（複数選べます）</legend><div class="pick" id="ecats"></div><div class="row"><input id="newcat" maxlength="20" placeholder="新しいカテゴリ" aria-label="新しいカテゴリ"><button type="button" id="addcat">足す</button></div></fieldset>
-<div id="fown" style="display:grid;gap:18px"><div><label for="ing">材料（1行に1つ）</label><textarea id="ing" placeholder="鶏もも肉 300g&#10;しょうゆ 大さじ2"></textarea></div><div><label for="steps">作り方（1行に1手順）</label><textarea id="steps"></textarea></div></div>
+<div id="fown" style="display:grid;gap:18px"><div><label for="ing">材料（1行に1つ）</label><textarea id="ing" placeholder="鶏もも肉 300g&#10;しょうゆ 大さじ2"></textarea></div><fieldset><legend>作り方</legend><div id="slist"></div><button type="button" id="addstep">手順を足す</button></fieldset></div>
 <div><label for="memo">メモ</label><textarea id="memo" placeholder="味の感想、次に変えたいことなど"></textarea></div>
 <p id="err" role="alert" hidden></p>
-<div class="foot"><button type="button" id="cancel">やめる</button><button class="main" id="save">保存する</button></div>
+<div class="foot"><button type="button" class="quiet" id="cancel">やめる</button><button class="main" id="save">保存する</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tu">元に戻す</button></div>
 
@@ -149,6 +157,7 @@ function render(){
     const o=el('button',{className:'open',onclick:()=>show(r.id)},el('b',{textContent:str(r.title)}),el('span',{textContent:[r.kind==='own'?'自作':host(r.url)||'Web',...arr(r.cats)].join('　')}));
     const f=el('button',{className:'fav',onclick:()=>fav(r)});f.setAttribute('aria-label',str(r.title)+'をお気に入り');f.setAttribute('aria-pressed',!!r.fav);
     f.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20S3.500 14.500 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 14.500 12 20 12 20Z"/></svg>';
+    if(pic(r.thumb)){o.classList.add('pic');o.prepend(pic(r.thumb,{loading:'lazy'}))}
     const li=el('li',{},o,f);li.dataset.id=r.id;return li}));
   if(foc)[...$('list').children].find(l=>l.dataset.id===foc)?.querySelector(isF?'.fav':'.open').focus({preventScroll:true});
   $('count').textContent=items.length?(hit.length===items.length?`${items.length}件`:`${items.length}件中 ${hit.length}件`):'';
@@ -166,17 +175,45 @@ function show(id){
   const r=items.find(x=>x.id===id);if(!r)return;viewing=id;
   $('vt').textContent=str(r.title);$('vm').textContent=[r.kind==='own'?'自作レシピ':'Webのレシピ',...arr(r.cats)].join('　');
   const b=[];
+  if(pic(r.thumb))b.push(pic(r.thumb,{className:'shot'}));
   if(r.kind==='web'&&/^https:\/\//.test(str(r.url)))b.push(el('a',{className:'go',href:r.url,target:'_blank',rel:'noopener noreferrer'},(host(r.url)==='X'?'Xの投稿':'元のページ')+'を開く',el('small',{textContent:r.url})));
   if(r.kind==='own'){
     if(lines(r.ing).length)b.push(el('section',{},el('h3',{textContent:'材料'}),el('ul',{className:'ing'},...lines(r.ing).map(t=>el('li',{textContent:t})))));
-    if(lines(r.steps).length)b.push(el('section',{},el('h3',{textContent:'作り方'}),el('ol',{className:'steps'},...lines(r.steps).map(t=>el('li',{textContent:t})))));
+    if(stepsOf(r).length)b.push(el('section',{},el('h3',{textContent:'作り方'}),el('ol',{className:'steps'},...stepsOf(r).map(x=>el('li',{},el('p',{className:'pre',textContent:x.t}),pic(x.img,{className:'shot'}))))));
   }
   if(str(r.memo).trim())b.push(el('section',{},el('h3',{textContent:'メモ'}),el('p',{className:'pre',textContent:r.memo})));
   if(!b.length)b.push(el('p',{className:'hint',textContent:'中身はまだありません。「編集する」から書き足せます。'}));
   $('vb').replaceChildren(...b);if(!$('view').open)$('view').showModal();$('view').scrollTop=0;$('vt').focus();
 }
-const TXT=['url','title','ing','steps','memo'];
-const read=()=>({kind:$('kown').checked?'own':'web',...Object.fromEntries(TXT.map(k=>[k,$(k).value])),cats:[...$('ecats').querySelectorAll(':checked')].map(x=>x.value)});
+const TXT=['url','title','ing','memo'];
+let thumb='',stp=[],busy=0;
+const pic=(src,p={})=>String(src||'').startsWith('data:image/')?el('img',{src,alt:'',...p}):'';
+const stepsOf=r=>Array.isArray(r.steps2)?r.steps2.map(x=>({t:str(x.t),img:str(x.img)})):lines(r.steps).map(t=>({t,img:''}));
+async function shrink(file,max){
+  const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height));
+  const c=el('canvas',{width:Math.round(b.width*k),height:Math.round(b.height*k)}),g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.65);
+}
+async function pickImg(input,max,set){
+  const f=input.files[0];if(!f)return;busy++;$('save').disabled=true;
+  try{set(await shrink(f,max))}catch{bad('この画像は読み込めませんでした。別の画像を選んでください。')}
+  if(!--busy)$('save').disabled=false;
+}
+function drawThumb(){$('tprev').hidden=$('tdel').hidden=!thumb;if(thumb)$('tprev').src=thumb;$('tfile').value=''}
+function drawSteps(){
+  $('slist').replaceChildren(...stp.map((x,i)=>{
+    const t=el('textarea',{value:x.t,oninput:()=>x.t=t.value});t.setAttribute('aria-label','手順'+(i+1));
+    const f=el('input',{type:'file',accept:'image/*',onchange:()=>pickImg(f,800,v=>{x.img=v;drawSteps()})});f.setAttribute('aria-label','手順'+(i+1)+'の画像（任意）');
+    const d=el('div',{className:'step'},el('b',{textContent:'手順'+(i+1)}),t,pic(x.img,{className:'shot'}),f);
+    if(x.img)d.append(el('button',{type:'button',className:'danger',textContent:'画像を外す',onclick:()=>{x.img='';drawSteps()}}));
+    d.append(el('button',{type:'button',className:'danger',textContent:'この手順を削除',onclick:()=>{stp.splice(i,1);drawSteps()}}));
+    return d}));
+}
+$('tfile').onchange=()=>pickImg($('tfile'),480,v=>{thumb=v;drawThumb()});
+$('tdel').onclick=()=>{thumb='';drawThumb()};
+$('addstep').onclick=()=>{stp.push({t:'',img:''});drawSteps();$('slist').lastElementChild.querySelector('textarea').focus()};
+const read=()=>({kind:$('kown').checked?'own':'web',...Object.fromEntries(TXT.map(k=>[k,$(k).value])),cats:[...$('ecats').querySelectorAll(':checked')].map(x=>x.value),thumb,...(a=>({steps2:a,steps:a.map(x=>x.t).join('\n')}))(stp.map(x=>({t:x.t.trim(),img:x.img})).filter(x=>x.t||x.img))});
 function drawCats(on){$('ecats').replaceChildren(...[...new Set([...allCats(),...extra])].map((c,i)=>el('label',{},el('input',{type:'checkbox',id:'c'+i,value:c,checked:on.includes(c)}),c)))}
 function swap(){const o=$('kown').checked;$('furl').hidden=o;$('fown').hidden=!o}
 function openEdit(r,draft){
@@ -184,12 +221,13 @@ function openEdit(r,draft){
   $('et').textContent=editing?'レシピを編集':'レシピを追加';
   $('kown').checked=d.kind==='own';$('kweb').checked=d.kind!=='own';
   TXT.forEach(k=>$(k).value=str(d[k]));$('newcat').value='';extra=arr(d.cats);drawCats(extra);swap();
-  $('err').hidden=true;sure=false;$('cancel').textContent='やめる';base=draft?'':JSON.stringify(read());
+  thumb=str(d.thumb);stp=stepsOf(d);if(!stp.length)stp=[{t:'',img:''}];drawThumb();drawSteps();
+  $('err').hidden=true;sure=false;$('cancel').textContent='やめる';$('cancel').className='quiet';base=draft?'':JSON.stringify(read());
   if(!$('edit').open)$('edit').showModal();$('edit').scrollTop=0;
 }
 function leave(){
   if(saving)return;
-  if(JSON.stringify(read())!==base&&!sure){sure=true;$('cancel').textContent='保存せずに閉じる';return}
+  if(JSON.stringify(read())!==base&&!sure){sure=true;$('cancel').textContent='保存せずに閉じる';$('cancel').className='warn';return}
   $('edit').close();
 }
 function pull(){
@@ -201,12 +239,13 @@ function newCat(){const c=$('newcat').value.trim();if(!c)return;const on=[...rea
 const bad=(t,f)=>{$('err').textContent=t;$('err').hidden=false;f?.focus()};
 
 $('form').onsubmit=async e=>{
-  e.preventDefault();if(saving)return;pull();newCat();
+  e.preventDefault();if(saving||busy)return;pull();newCat();
   const d=read();d.title=d.title.trim();d.url=d.url.trim().replace(/^http:/,'https:');
   if(d.kind==='web'&&d.url&&!/^https:/.test(d.url)&&/^[\w-]+(\.[\w-]+)+/.test(d.url))d.url='https://'+d.url;
   if(d.kind==='web'&&!(/^https:\/\//.test(d.url)&&host(d.url)))return bad('リンクのURLを入れてください。',$('url'));
   if(!d.title)return bad('料理名を入れてください。',$('title'));
   if(!db||!ready)return bad('まだ保存先につながっていません。少し待ってからもう一度押してください。');
+  if(new Blob([JSON.stringify(d)]).size>900000)return bad('画像が多すぎて保存できません。いくつか外してください。');
   saving=true;$('save').disabled=true;$('save').textContent='保存中…';
   try{
     if(editing)await db.doc('recipes/'+editing).update(d);
@@ -250,7 +289,7 @@ hot?.ready?hot.ready(start):start(hot?.data);
       const base='users/'+user.uid+'/recipes';
       const wrap=r=>({set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r)});
       db={doc:p=>wrap(F.doc(fs,base,p.split('/')[1])),collection:()=>({doc:()=>wrap(F.doc(F.collection(fs,base)))})};
-      const out=el('button',{textContent:'ログアウト',onclick:()=>U.signOut(auth).then(()=>location.reload())});
+      const out=el('button',{className:'quiet',textContent:'ログアウト',onclick:()=>U.signOut(auth).then(()=>location.reload())});
       out.style.cssText='display:block;margin:0 auto 100px';document.querySelector('main').after(out);
       F.onSnapshot(F.collection(fs,base),{includeMetadataChanges:true},s=>{
         if(!s.metadata.fromCache){ready=true;note('')}else if(s.docs.length)ready=true;
