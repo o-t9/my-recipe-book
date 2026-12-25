@@ -244,6 +244,7 @@ hot?.ready?hot.ready(start):start(hot?.data);
     const app=A.initializeApp({apiKey:'AIzaSyCZY8_S7hrexZ7rnXLZLY_iU97yho_owiU',authDomain:'my-recipe-book-7c6e2.firebaseapp.com',projectId:'my-recipe-book-7c6e2',storageBucket:'my-recipe-book-7c6e2.firebasestorage.app',messagingSenderId:'623928567485',appId:'1:623928567485:web:99dfbc56b66c7de1ad79d4'});
     const auth=U.getAuth(app),fs=F.getFirestore(app);
     U.onAuthStateChanged(auth,user=>{
+      $('add').hidden=!user;
       if(!user){gate('ログインしてください','レシピはアカウントごとに分けて保存されます。','Googleでログイン',()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).then(()=>note('')).catch(e=>note('ログインできませんでした（'+e.code+'）')));return}
       $('empty').hidden=true;$('count').textContent='読み込んでいます…';
       const base='users/'+user.uid+'/recipes';
