@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>わたしのレシピ帳</title>
+<meta name="claude:search" content="自作レシピと、WebページやXで見つけたレシピのリンクをまとめて保管する個人用のレシピ管理アプリ。追加・編集・削除、キーワード検索、自作/Webと料理カテゴリでの絞り込み、お気に入りができる。卵の黄色を基調にした、スマホでもPCでも使えるレシピ帳・料理ノート。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1813);--ink:light-dark(#2a1c10,#fbf1e0);--sub:light-dark(#6d5a48,#c4b29c);--yolk:light-dark(#ffc933,#4a3508);--line:light-dark(#e6dccf,#453a2e);--soft:light-dark(#fff4d1,#2d251b);--red:light-dark(#cf2f17,#ff8a70);--onred:light-dark(#fff,#2a0d06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:8px 18px;background:var(--soft);font-weight:700}
+.main{background:var(--red);color:var(--onred)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--yolk);padding-block:22px 20px}
+.top{display:flex;align-items:center;gap:14px}
+.top svg{width:76px;flex:none}
+h1{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.1;flex:1}
+.find{display:flex;gap:10px;margin-top:16px}
+.find input{flex:1;height:48px;border:0;border-radius:24px;padding:0 20px;background:var(--bg)}
+.find select{height:48px;border:0;border-radius:24px;padding:0 14px;background:var(--bg)}
+#add{white-space:nowrap}
+@media(max-width:520px){.top svg{width:58px}#add{position:fixed;right:16px;bottom:20px;z-index:5;min-height:56px;border-radius:28px;padding-inline:24px;box-shadow:0 4px 14px #0005}.find select{width:112px}}
+</style>
+<header><div class="wrap">
+<div class="top">
+<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M74 42 116 30" stroke="#6b3a1c" stroke-width="9" stroke-linecap="round"/><ellipse cx="42" cy="46" rx="41" ry="31" fill="#17120e"/><ellipse cx="42" cy="42" rx="41" ry="31" fill="#3a302a"/><ellipse cx="42" cy="42" rx="34" ry="25" fill="#251d18"/><path d="M20 40c0-13 12-12 19-16 10-5 25 1 26 12 1 8 4 11-3 18-7 6-16 1-24 5-10 4-18-8-18-19Z" fill="#fff"/><circle cx="43" cy="42" r="11" fill="#ff9d0a"/><path d="M36 39c1-4 5-6 8-5" stroke="#ffe09a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+<h1>わたしのレシピ帳</h1>
+<button class="main" id="add">レシピを追加</button>
+</div>
+<div class="find">
+<input id="q" type="search" placeholder="料理名・材料・メモで検索" aria-label="検索">
+<select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="old">古い順</option><option value="name">名前順</option></select>
+</div>
+</div></header>
+
+<style>
+nav{padding-block:16px 6px;display:grid;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:-4px}
+.chips button{flex:none;padding-inline:16px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#note{padding:10px 16px;margin-top:12px;border-radius:12px;background:var(--soft);color:var(--red);font-weight:700}
+#count{color:var(--sub);font-size:14px;padding-block:6px}
+#list{list-style:none;margin:0;padding:0 0 110px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));column-gap:36px}
+#list li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.open{flex:1;background:none;border-radius:8px;text-align:start;padding:14px 4px;display:grid;gap:2px}
+.open b{font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.open span{font-size:14px;color:var(--sub);font-weight:500;overflow-wrap:anywhere}
+.fav{background:none;padding:0;width:44px;flex:none}
+.fav svg{width:26px;height:26px;display:block;margin:auto;fill:none;stroke:var(--sub);stroke-width:2}
+.fav[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+#empty{text-align:center;padding:48px 0 120px;display:grid;gap:12px;justify-items:center}
+#empty h2{font-size:24px;font-weight:900}
+</style>
+<main class="wrap">
+<p id="note" role="status" hidden></p>
+<nav aria-label="絞り込み"><div class="chips" id="kinds"></div><div class="chips" id="cats"></div></nav>
+<p id="count" role="status">読み込んでいます…</p>
+<ul id="list"></ul>
+<div id="empty" hidden><h2 id="eh"></h2><p id="ep"></p><button id="eb"></button></div>
+</main>
+
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(680px,100%);max-width:100%;max-height:100dvh;border-radius:20px;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#1a0f06aa}
+@media(max-width:600px){dialog{width:100%;height:100dvh;margin:0;border-radius:0}}
+.in{padding:22px max(18px,4%) 0;display:grid;gap:18px}
+.in h2{font-size:26px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.in h3{font-size:17px;font-weight:900;margin-bottom:4px}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 16px;display:flex;flex-wrap:wrap;gap:10px}
+.foot .main{flex:1}
+label,legend{font-weight:700;display:block;margin-bottom:4px;padding:0}
+fieldset{border:0;padding:0;margin:0}
+.in input:not([type=radio],[type=checkbox]),textarea{width:100%;border:1.5px solid var(--sub);border-radius:12px;padding:11px 14px;background:var(--bg)}
+textarea{resize:vertical;field-sizing:content;min-height:92px;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{margin:0;position:relative;min-height:44px;display:flex;align-items:center;padding:8px 16px;border-radius:22px;background:var(--soft);cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0}
+.pick label:has(:checked){background:var(--ink);color:var(--bg)}
+.pick label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:none}
+.hint{font-size:14px;color:var(--sub);margin-top:4px}
+#err{color:var(--red);font-weight:700}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.ing{list-style:none;margin:0;padding:0}.ing li{border-bottom:1px dashed var(--line);padding:6px 0;overflow-wrap:anywhere}
+.steps{margin:0;padding-inline-start:1.6em;display:grid;gap:10px}.steps li::marker{font-weight:900;color:var(--red)}
+.go{display:block;background:var(--yolk);color:var(--ink);border-radius:16px;padding:14px 18px;font-weight:700;overflow-wrap:anywhere}
+.go small{display:block;font-weight:500;font-size:14px}
+#toast{position:fixed;left:16px;right:16px;bottom:88px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;z-index:9}
+#toast span{flex:1}#toast button{color:var(--ink)}
+</style>
+<dialog id="view" aria-labelledby="vt"><div class="in"><div><h2 id="vt" tabindex="-1"></h2><p class="hint" id="vm"></p></div><div id="vb" style="display:grid;gap:20px"></div>
+<div class="foot"><button id="vc">閉じる</button><button id="vd">削除</button><button class="main" id="ve">編集する</button></div></div></dialog>
+
+<dialog id="edit" aria-labelledby="et"><form class="in" id="form" novalidate>
+<h2 id="et">レシピを追加</h2>
+<fieldset><legend>種類</legend><div class="pick"><label><input type="radio" name="kind" value="web" id="kweb">Webのレシピ</label><label><input type="radio" name="kind" value="own" id="kown">自作レシピ</label></div></fieldset>
+<div id="furl"><label for="url">リンク</label><input id="url" inputmode="url" autocomplete="off" placeholder="https://"><p class="hint">WebページやXの投稿のURLを貼り付けます。「料理名＋URL」の文章をそのまま貼っても分けて入力されます。</p></div>
+<div><label for="title">料理名</label><input id="title" maxlength="120" autocomplete="off"></div>
+<fieldset><legend>カテゴリ（複数選べます）</legend><div class="pick" id="ecats"></div><div class="row"><input id="newcat" maxlength="20" placeholder="新しいカテゴリ" aria-label="新しいカテゴリ"><button type="button" id="addcat">足す</button></div></fieldset>
+<div id="fown" style="display:grid;gap:18px"><div><label for="ing">材料（1行に1つ）</label><textarea id="ing" placeholder="鶏もも肉 300g&#10;しょうゆ 大さじ2"></textarea></div><div><label for="steps">作り方（1行に1手順）</label><textarea id="steps"></textarea></div></div>
+<div><label for="memo">メモ</label><textarea id="memo" placeholder="味の感想、次に変えたいことなど"></textarea></div>
+<p id="err" role="alert" hidden></p>
+<div class="foot"><button type="button" id="cancel">やめる</button><button class="main" id="save">保存する</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tu">元に戻す</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const BASE=['肉料理','魚料理','野菜・副菜','ごはん・麺','汁物・鍋','お菓子・パン'];
+const KINDS=[['all','すべて'],['own','自作'],['web','Web'],['fav','お気に入り']];
+let db=null,ready=false,items=[],kind='all',cat='',viewing=null,editing=null,base='',extra=[],sure=false,saving=false,timer,undoing=null;
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const arr=x=>Array.isArray(x)?x.map(String):[];
+const str=x=>x==null?'':String(x);
+const host=u=>{try{const h=new URL(u).hostname.replace(/^(www|mobile)\./,'');return h==='x.com'||h==='twitter.com'?'X':h}catch{return''}};
+const lines=s=>str(s).split('\n').map(x=>x.trim()).filter(Boolean);
+const allCats=()=>[...new Set([...BASE,...items.flatMap(r=>arr(r.cats))])];
+const note=t=>{$('note').textContent=t;$('note').hidden=!t};
+const norm=s=>str(s).normalize('NFKC').toLowerCase();
+
+function chips(box,opts,cur,fn){
+  const left=box.scrollLeft,f=box.contains(document.activeElement)?document.activeElement.dataset.v:null;
+  box.replaceChildren(...opts.map(([v,t])=>{const b=el('button',{type:'button',textContent:t,onclick:()=>fn(v)});b.dataset.v=v;b.setAttribute('aria-pressed',v===cur);return b}));
+  box.scrollLeft=left;if(f!==null)[...box.children].find(b=>b.dataset.v===f)?.focus({preventScroll:true});
+}
+function render(){
+  if(cat&&!allCats().includes(cat))cat='';
+  chips($('kinds'),KINDS,kind,v=>{kind=v;render()});
+  chips($('cats'),[['','全カテゴリ'],...allCats().map(c=>[c,c])],cat,v=>{cat=v;render()});
+  if(!ready)return;
+  const words=norm($('q').value).split(/\s+/).filter(Boolean),s=$('sort').value;
+  const hit=items.filter(r=>(kind==='all'||(kind==='fav'?r.fav:r.kind===kind))&&(!cat||arr(r.cats).includes(cat))&&(t=>words.every(w=>t.includes(w)))(norm([r.title,r.ing,r.steps,r.memo,r.url,...arr(r.cats)].join(' '))));
+  hit.sort((a,b)=>s==='name'?str(a.title).localeCompare(str(b.title),'ja'):(s==='old'?1:-1)*((+a.at||0)-(+b.at||0)));
+  const foc=document.activeElement?.closest?.('#list li')?.dataset.id,isF=document.activeElement?.classList.contains('fav');
+  $('list').replaceChildren(...hit.map(r=>{
+    const o=el('button',{className:'open',onclick:()=>show(r.id)},el('b',{textContent:str(r.title)}),el('span',{textContent:[r.kind==='own'?'自作':host(r.url)||'Web',...arr(r.cats)].join('　')}));
+    const f=el('button',{className:'fav',onclick:()=>fav(r)});f.setAttribute('aria-label',str(r.title)+'をお気に入り');f.setAttribute('aria-pressed',!!r.fav);
+    f.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20S3.500 14.500 3.500 8.800A4.600 4.600 0 0 1 12 6.300a4.600 4.600 0 0 1 8.500 2.500C20.500 14.500 12 20 12 20Z"/></svg>';
+    const li=el('li',{},o,f);li.dataset.id=r.id;return li}));
+  if(foc)[...$('list').children].find(l=>l.dataset.id===foc)?.querySelector(isF?'.fav':'.open').focus({preventScroll:true});
+  $('count').textContent=items.length?(hit.length===items.length?`${items.length}件`:`${items.length}件中 ${hit.length}件`):'';
+  $('empty').hidden=!!hit.length;
+  if(!hit.length){const n=!items.length;
+    $('eh').textContent=n?'最初の一品を入れましょう':'当てはまるレシピがありません';
+    $('ep').textContent=n?'気になっているレシピのURLを1つ貼るだけで始められます。':'検索の言葉や絞り込みを変えてみてください。';
+    $('eb').textContent=n?'Webのレシピを追加':'絞り込みを解除';
+    $('eb').onclick=n?()=>openEdit():()=>{kind='all';cat='';$('q').value='';render()}}
+}
+const fail=e=>e?.code==='resource-exhausted'?'保存できる容量がいっぱいです。不要なレシピを削除してください。':'保存できませんでした。通信状況を確認して、もう一度お試しください。';
+async function fav(r){if(!db)return;try{await db.doc('recipes/'+r.id).update({fav:!r.fav});note('')}catch(e){note(fail(e))}}
+
+function show(id){
+  const r=items.find(x=>x.id===id);if(!r)return;viewing=id;
+  $('vt').textContent=str(r.title);$('vm').textContent=[r.kind==='own'?'自作レシピ':'Webのレシピ',...arr(r.cats)].join('　');
+  const b=[];
+  if(r.kind==='web'&&/^https:\/\//.test(str(r.url)))b.push(el('a',{className:'go',href:r.url,target:'_blank',rel:'noopener noreferrer'},(host(r.url)==='X'?'Xの投稿':'元のページ')+'を開く',el('small',{textContent:r.url})));
+  if(r.kind==='own'){
+    if(lines(r.ing).length)b.push(el('section',{},el('h3',{textContent:'材料'}),el('ul',{className:'ing'},...lines(r.ing).map(t=>el('li',{textContent:t})))));
+    if(lines(r.steps).length)b.push(el('section',{},el('h3',{textContent:'作り方'}),el('ol',{className:'steps'},...lines(r.steps).map(t=>el('li',{textContent:t})))));
+  }
+  if(str(r.memo).trim())b.push(el('section',{},el('h3',{textContent:'メモ'}),el('p',{className:'pre',textContent:r.memo})));
+  if(!b.length)b.push(el('p',{className:'hint',textContent:'中身はまだありません。「編集する」から書き足せます。'}));
+  $('vb').replaceChildren(...b);if(!$('view').open)$('view').showModal();$('view').scrollTop=0;$('vt').focus();
+}
+const TXT=['url','title','ing','steps','memo'];
+const read=()=>({kind:$('kown').checked?'own':'web',...Object.fromEntries(TXT.map(k=>[k,$(k).value])),cats:[...$('ecats').querySelectorAll(':checked')].map(x=>x.value)});
+function drawCats(on){$('ecats').replaceChildren(...[...new Set([...allCats(),...extra])].map((c,i)=>el('label',{},el('input',{type:'checkbox',id:'c'+i,value:c,checked:on.includes(c)}),c)))}
+function swap(){const o=$('kown').checked;$('furl').hidden=o;$('fown').hidden=!o}
+function openEdit(r,draft){
+  editing=r?.id||null;const d=draft||r||{kind:'web'};
+  $('et').textContent=editing?'レシピを編集':'レシピを追加';
+  $('kown').checked=d.kind==='own';$('kweb').checked=d.kind!=='own';
+  TXT.forEach(k=>$(k).value=str(d[k]));$('newcat').value='';extra=arr(d.cats);drawCats(extra);swap();
+  $('err').hidden=true;sure=false;$('cancel').textContent='やめる';base=draft?'':JSON.stringify(read());
+  if(!$('edit').open)$('edit').showModal();$('edit').scrollTop=0;
+}
+function leave(){
+  if(saving)return;
+  if(JSON.stringify(read())!==base&&!sure){sure=true;$('cancel').textContent='保存せずに閉じる';return}
+  $('edit').close();
+}
+function pull(){
+  const v=$('url').value,m=v.match(/https?:\/\/[^\s「」]+/);if(!m)return;
+  const rest=v.replace(m[0],' ').replace(/\s+/g,' ').trim();$('url').value=m[0];
+  if(rest&&!$('title').value.trim())$('title').value=rest.slice(0,120);
+}
+function newCat(){const c=$('newcat').value.trim();if(!c)return;const on=[...read().cats,c];extra.push(c);drawCats(on);$('newcat').value=''}
+const bad=(t,f)=>{$('err').textContent=t;$('err').hidden=false;f?.focus()};
+
+$('form').onsubmit=async e=>{
+  e.preventDefault();if(saving)return;pull();newCat();
+  const d=read();d.title=d.title.trim();d.url=d.url.trim().replace(/^http:/,'https:');
+  if(d.kind==='web'&&d.url&&!/^https:/.test(d.url)&&/^[\w-]+(\.[\w-]+)+/.test(d.url))d.url='https://'+d.url;
+  if(d.kind==='web'&&!(/^https:\/\//.test(d.url)&&host(d.url)))return bad('リンクのURLを入れてください。',$('url'));
+  if(!d.title)return bad('料理名を入れてください。',$('title'));
+  if(!db||!ready)return bad('まだ保存先につながっていません。少し待ってからもう一度押してください。');
+  saving=true;$('save').disabled=true;$('save').textContent='保存中…';
+  try{
+    if(editing)await db.doc('recipes/'+editing).update(d);
+    else{const ref=db.collection('recipes').doc();await ref.set({...d,fav:false,at:Date.now()})}
+    note('');$('edit').close();toast(editing?'変更を保存しました':'レシピを追加しました');
+  }catch(x){bad(fail(x))}
+  saving=false;$('save').disabled=false;$('save').textContent='保存する';
+};
+function toast(t,undo){clearTimeout(timer);undoing=undo||null;$('tt').textContent=t;$('tu').hidden=!undo;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,undo?10000:2500)}
+$('tu').onclick=async()=>{const u=undoing;$('toast').hidden=true;if(u)try{await db.doc('recipes/'+u.id).set(u.data)}catch(e){note(fail(e));toast('元に戻せませんでした',u)}};
+$('vd').onclick=async()=>{const r=items.find(x=>x.id===viewing);if(!r||!db)return;const {id,...data}=r;$('view').close();try{await db.doc('recipes/'+id).delete();toast('削除しました',{id,data})}catch(e){note('削除できませんでした。もう一度お試しください。')}};
+$('vc').onclick=()=>$('view').close();
+$('ve').onclick=()=>{const r=items.find(x=>x.id===viewing);$('view').close();if(r)openEdit(r)};
+$('add').onclick=()=>openEdit();$('cancel').onclick=leave;
+$('edit').addEventListener('cancel',e=>{e.preventDefault();leave()});
+$('url').onchange=pull;$('url').addEventListener('paste',()=>setTimeout(pull));
+$('kweb').onchange=$('kown').onchange=swap;$('addcat').onclick=newCat;
+$('newcat').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();newCat()}};
+$('q').oninput=render;
+try{$('sort').value=localStorage.getItem('recipe-sort')||'new'}catch{}
+if(!$('sort').value)$('sort').value='new';
+$('sort').onchange=()=>{try{localStorage.setItem('recipe-sort',$('sort').value)}catch{}render()};
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({kind,cat,q:$('q').value,open:$('edit').open,editing,draft:$('edit').open?read():null}));
+const start=s=>{if(!s)return;if(s.kind)kind=s.kind;cat=s.cat||'';$('q').value=s.q||'';if(s.open&&s.draft)openEdit(s.editing?{id:s.editing}:null,s.draft);render()};
+render();
+hot?.ready?hot.ready(start):start(hot?.data);
+
+(async()=>{
+  const gate=(h,p,label,fn)=>{$('count').textContent='';$('eh').textContent=h;$('ep').textContent=p;$('eb').textContent=label;$('eb').onclick=fn;$('empty').hidden=false};
+  try{
+    const V='https://www.gstatic.com/firebasejs/12.0.0/firebase-';
+    const [A,U,F]=await Promise.all(['app','auth','firestore'].map(n=>import(V+n+'.js')));
+    const app=A.initializeApp({apiKey:'AIzaSyCZY8_S7hrexZ7rnXLZLY_iU97yho_owiU',authDomain:'my-recipe-book-7c6e2.firebaseapp.com',projectId:'my-recipe-book-7c6e2',storageBucket:'my-recipe-book-7c6e2.firebasestorage.app',messagingSenderId:'623928567485',appId:'1:623928567485:web:99dfbc56b66c7de1ad79d4'});
+    const auth=U.getAuth(app),fs=F.getFirestore(app);
+    U.onAuthStateChanged(auth,user=>{
+      if(!user){gate('ログインしてください','レシピはアカウントごとに分けて保存されます。','Googleでログイン',()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).then(()=>note('')).catch(e=>note('ログインできませんでした（'+e.code+'）')));return}
+      $('empty').hidden=true;$('count').textContent='読み込んでいます…';
+      const base='users/'+user.uid+'/recipes';
+      const wrap=r=>({set:d=>F.setDoc(r,d),update:d=>F.updateDoc(r,d),delete:()=>F.deleteDoc(r)});
+      db={doc:p=>wrap(F.doc(fs,base,p.split('/')[1])),collection:()=>({doc:()=>wrap(F.doc(F.collection(fs,base)))})};
+      const out=el('button',{textContent:'ログアウト',onclick:()=>U.signOut(auth).then(()=>location.reload())});
+      out.style.cssText='display:block;margin:0 auto 100px';document.querySelector('main').after(out);
+      F.onSnapshot(F.collection(fs,base),{includeMetadataChanges:true},s=>{
+        if(!s.metadata.fromCache){ready=true;note('')}else if(s.docs.length)ready=true;
+        items=s.docs.map(d=>({...d.data(),id:d.id}));render();
+      },e=>{$('count').textContent='';note('保存先を読み込めませんでした（'+e.code+'）。Firestoreのルールを確認してください。')});
+    });
+  }catch(e){$('count').textContent='';note('保存先につながりませんでした。通信状況を確認して開き直してください。')}
+})();
+}
+</script>
+</body>
+</html>
